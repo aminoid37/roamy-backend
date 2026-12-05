@@ -18,60 +18,134 @@ from app.database.session import SessionLocal, engine
 from app.models.destination import Destination
 from app.models.package import Package
 
+
 def migrate_schema():
-    """Ensure parent_id, type, image_url, sort_order, is_active exist on destinations table in MySQL/SQLite."""
+    """Support MySQL, PostgreSQL and SQLite."""
+
+    from sqlalchemy import inspect
+
     with engine.begin() as conn:
         dialect = engine.dialect.name
+
+        print(f"Database dialect: {dialect}")
+
+        existing_cols = {
+            col["name"]
+            for col in inspect(conn).get_columns("destinations")
+        }
+
         if dialect == "mysql":
-            # Check existing columns
-            cols_res = conn.execute(text("SHOW COLUMNS FROM destinations"))
-            existing_cols = {row[0] for row in cols_res}
-            
+
             if "parent_id" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN parent_id INT NULL, ADD INDEX (parent_id)"))
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN parent_id INT NULL"
+                ))
+
             if "type" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN `type` VARCHAR(30) NOT NULL DEFAULT 'city', ADD INDEX (`type`)"))
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN `type` VARCHAR(30) NOT NULL DEFAULT 'city'"
+                ))
+
             if "image_url" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN image_url VARCHAR(500) NOT NULL DEFAULT ''"))
-                # Copy from hero_image if existed
-                if "hero_image" in existing_cols:
-                    conn.execute(text("UPDATE destinations SET image_url = hero_image WHERE (image_url = '' OR image_url IS NULL) AND hero_image IS NOT NULL"))
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN image_url VARCHAR(500) NOT NULL DEFAULT ''"
+                ))
+
             if "sort_order" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN sort_order INT NOT NULL DEFAULT 0, ADD INDEX (sort_order)"))
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN sort_order INT NOT NULL DEFAULT 0"
+                ))
+
             if "is_active" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1, ADD INDEX (is_active)"))
-            # Make legacy columns nullable or provide defaults so hierarchical models don't fail MySQL strict mode
-            if "country" in existing_cols:
-                conn.execute(text("ALTER TABLE destinations MODIFY COLUMN country VARCHAR(80) NOT NULL DEFAULT ''"))
-            if "hero_image" in existing_cols:
-                conn.execute(text("ALTER TABLE destinations MODIFY COLUMN hero_image VARCHAR(500) NOT NULL DEFAULT ''"))
-            if "kind" in existing_cols:
-                conn.execute(text("ALTER TABLE destinations MODIFY COLUMN kind VARCHAR(20) NOT NULL DEFAULT 'international'"))
-            if "best_months" in existing_cols:
-                conn.execute(text("ALTER TABLE destinations MODIFY COLUMN best_months VARCHAR(200) NOT NULL DEFAULT ''"))
-            if "climate" in existing_cols:
-                conn.execute(text("ALTER TABLE destinations MODIFY COLUMN climate VARCHAR(100) NOT NULL DEFAULT ''"))
-            if "tags" in existing_cols:
-                conn.execute(text("ALTER TABLE destinations MODIFY COLUMN tags VARCHAR(500) NOT NULL DEFAULT ''"))
-            if "is_trending" in existing_cols:
-                conn.execute(text("ALTER TABLE destinations MODIFY COLUMN is_trending TINYINT(1) NOT NULL DEFAULT 0"))
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN is_active TINYINT(1) NOT NULL DEFAULT 1"
+                ))
+
+            # Preserve legacy column defaults
+            legacy_columns = {
+                "country": "VARCHAR(80) NOT NULL DEFAULT ''",
+                "hero_image": "VARCHAR(500) NOT NULL DEFAULT ''",
+                "kind": "VARCHAR(20) NOT NULL DEFAULT 'international'",
+                "best_months": "VARCHAR(200) NOT NULL DEFAULT ''",
+                "climate": "VARCHAR(100) NOT NULL DEFAULT ''",
+                "tags": "VARCHAR(500) NOT NULL DEFAULT ''",
+                "is_trending": "TINYINT(1) NOT NULL DEFAULT 0",
+            }
+
+            for column, definition in legacy_columns.items():
+                if column in existing_cols:
+                    conn.execute(text(
+                        f"ALTER TABLE destinations MODIFY COLUMN {column} {definition}"
+                    ))
+
+        elif dialect == "postgresql":
+
+            if "parent_id" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN parent_id INTEGER"
+                ))
+
+            if "type" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN type VARCHAR(30) NOT NULL DEFAULT 'city'"
+                ))
+
+            if "image_url" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN image_url VARCHAR(500) NOT NULL DEFAULT ''"
+                ))
+
+            if "sort_order" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0"
+                ))
+
+            if "is_active" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT TRUE"
+                ))
+
+        elif dialect == "sqlite":
+
+            if "parent_id" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN parent_id INTEGER"
+                ))
+
+            if "type" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN type VARCHAR(30) DEFAULT 'city'"
+                ))
+
+            if "image_url" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN image_url VARCHAR(500) DEFAULT ''"
+                ))
+
+            if "sort_order" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN sort_order INTEGER DEFAULT 0"
+                ))
+
+            if "is_active" not in existing_cols:
+                conn.execute(text(
+                    "ALTER TABLE destinations ADD COLUMN is_active BOOLEAN DEFAULT 1"
+                ))
+
         else:
-            # SQLite fallback
-            cols_res = conn.execute(text("PRAGMA table_info(destinations)"))
-            existing_cols = {row[1] for row in cols_res}
-            if "parent_id" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN parent_id INTEGER"))
-            if "type" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN type VARCHAR(30) DEFAULT 'city'"))
-            if "image_url" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN image_url VARCHAR(500) DEFAULT ''"))
-                if "hero_image" in existing_cols:
-                    conn.execute(text("UPDATE destinations SET image_url = hero_image WHERE (image_url = '' OR image_url IS NULL) AND hero_image IS NOT NULL"))
-            if "sort_order" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN sort_order INTEGER DEFAULT 0"))
-            if "is_active" not in existing_cols:
-                conn.execute(text("ALTER TABLE destinations ADD COLUMN is_active BOOLEAN DEFAULT 1"))
+            raise RuntimeError(
+                f"Unsupported database dialect: {dialect}"
+            )
+
+        if "image_url" not in existing_cols and "hero_image" in existing_cols:
+            conn.execute(text(
+                "UPDATE destinations SET image_url = hero_image "
+                "WHERE (image_url = '' OR image_url IS NULL) "
+                "AND hero_image IS NOT NULL"
+            ))
+
     print("Schema check/update completed successfully.")
+
 
 TREE_DEFINITION = [
     # Top-Level Roots
