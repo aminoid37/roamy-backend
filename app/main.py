@@ -63,6 +63,7 @@ cors_origins = list(set(settings.cors_origin_list + [
     "http://localhost:5174",
     "http://127.0.0.1:5173",
     "http://127.0.0.1:5174",
+    "https://roamy-frontend.vercel.app"
 ]))
 
 app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
