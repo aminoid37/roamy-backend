@@ -1,0 +1,26 @@
+-- Phase 5A Rollback SQL
+START TRANSACTION;
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1506898665005-75f4dee8c4d6?auto=format&fit=crop&w=800&q=70' WHERE slug = 'north-india';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1512272907776-52b9d06fcabe?auto=format&fit=crop&w=800&q=70' WHERE slug = 'south-india';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1589916916655-7935f8edb7c7?auto=format&fit=crop&w=800&q=70' WHERE slug = 'west-india';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1524135320666-9f4997f72db0?auto=format&fit=crop&w=800&q=70' WHERE slug = 'east-india';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1505238689655-ff0c4afdbfe3?auto=format&fit=crop&w=800&q=70' WHERE slug = 'north-east-india';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1589954446973-5af1ae6578bb?auto=format&fit=crop&w=800&q=70' WHERE slug = 'islands-india';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1561640575-5ec3c4cddb7e?auto=format&fit=crop&w=800&q=70' WHERE slug = 'tamil-nadu';
+UPDATE destinations SET image_url = '' WHERE slug = 'madhya-pradesh';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1589954446973-5af1ae6578bb?auto=format&fit=crop&w=800&q=70' WHERE slug = 'andaman-and-nicobar';
+UPDATE destinations SET image_url = '/uploads/11704d2039e14024845dcbaa1d866232.webp' WHERE slug = 'vrindavan';
+UPDATE destinations SET image_url = 'https://images.unsplash.com/photo-1561640575-5ec3c4cddb7e?auto=format&fit=crop&w=800&q=70' WHERE slug = 'madurai';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1495277069062-9c6dcf488336?auto=format&fit=crop&w=800&q=60' WHERE slug = 'kashi-spiritual-journey';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1554277203-9ff8495e2260?auto=format&fit=crop&w=800&q=60' WHERE slug = 'rishikesh-divine-escape';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1509343256512-d2a7d7fec134?auto=format&fit=crop&w=800&q=60' WHERE slug = 'ladakh-adventure';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1520852181905-4efc5bd2e0d1?auto=format&fit=crop&w=800&q=60' WHERE slug = 'manali-mountain-escape';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1509021436665-8f07dbf5bf1d?auto=format&fit=crop&w=800&q=60' WHERE slug = 'goa-friends-special';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1528656816064-711f22b0d1ed?auto=format&fit=crop&w=800&q=60' WHERE slug = 'bali-squad-adventure';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=60' WHERE slug = 'maldives-romance';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1518269835889-49d942b3c0be?auto=format&fit=crop&w=800&q=60' WHERE slug = 'kerala-honeymoon-escape';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1522695281389-a1c0a8b2d1f5?auto=format&fit=crop&w=800&q=60' WHERE slug = 'kerala-family-holiday';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-15084411980dff4a2f0c8c4e3?auto=format&fit=crop&w=800&q=60' WHERE slug = 'rajasthan-family-tour';
+UPDATE packages SET cover_image = 'https://images.unsplash.com/photo-1519817650390-64a93db511d6?auto=format&fit=crop&w=800&q=60' WHERE slug = 'dubai-explorer';
+UPDATE packages SET cover_image = '/uploads/be8d0201860a45adbcb0d30562864d3f.jpg' WHERE slug = 'swiss-alpine-escape';
+COMMIT;
